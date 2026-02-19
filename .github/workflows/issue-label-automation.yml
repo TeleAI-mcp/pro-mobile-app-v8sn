@@ -1,0 +1,45 @@
+name: Issue Label Automation
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  post-label-comment:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Post comment for feature label
+        if: github.event.label.name == 'feature'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Thank you for the feature request. We will consider including this in a future release.'
+            })
+      - name: Post comment for completed label
+        if: github.event.label.name == 'completed'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'This issue has been resolved. Thank you for your contribution!'
+            })
+      - name: Post comment for enhancement label
+        if: github.event.label.name == 'enhancement'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Thanks for the enhancement suggestion! We appreciate your input.'
+            })
